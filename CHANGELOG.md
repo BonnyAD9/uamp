@@ -10,6 +10,7 @@
 - Allow loading songs with unsupported or errorenous tags.
 - Fix overflow when handling info request.
 - Fix overflow in queue next to empty playlist.
+- Playing opus with uamp-ffmpeg will now not panic.
 
 ### Migrations
 - The extension `ogg` is added to audio extensions in the config if it was not

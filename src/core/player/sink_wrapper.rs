@@ -5,7 +5,7 @@ use raplay::{
     CallbackInfo, Sink, Timestamp,
     source::{Source, Symph, symph},
 };
-use ratag::{TagType, tag};
+use ratag::{containers::TagType, tag};
 
 use crate::core::{
     Error, LogResult, Result,
