@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## future
+## 0.7.10
 ### New features
 - Add option to export playlists with `export-playlist` (e.g.
   `uamp i export-playlist playlist.m3u`, for more info see `uamp h i`).
