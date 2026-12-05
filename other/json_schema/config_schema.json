@@ -280,6 +280,11 @@
                 }
             ],
             "default": { "Tag": "base" }
+        },
+        "allow_remote_access": {
+            "description": "Determines whether remote access to the HTTP server is allowed at all.",
+            "type": "boolean",
+            "default": false
         }
     }
 }

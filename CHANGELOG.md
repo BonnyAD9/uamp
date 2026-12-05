@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## future
+### New features
+- Add option to disable remote access to the HTTP server altogether
+  (`allow_remote_access`).
+    - The remote access is now disabled by default.
+
 ## 0.7.10
 ### New features
 - Add option to export playlists with `export-playlist` (e.g.

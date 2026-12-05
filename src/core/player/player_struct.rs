@@ -27,6 +27,7 @@ use super::{
 //===========================================================================//
 
 #[derive(Debug, TrackChange)]
+#[allow(clippy::duplicated_attributes)]
 pub struct Player {
     // Reference
     #[track_ref(pub, pub)]

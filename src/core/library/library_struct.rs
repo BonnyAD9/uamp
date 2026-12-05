@@ -27,6 +27,7 @@ pub type Albums = HashMap<AlbumId, Album>;
 pub type Artists = HashMap<ArtistId, Artist>;
 
 #[derive(Serialize, Deserialize, Debug, TrackChange)]
+#[allow(clippy::duplicated_attributes)]
 pub struct Library {
     // Fields passed by reference
     /// The songs in library. ACCESS VIA GETTER/SETTER whenever

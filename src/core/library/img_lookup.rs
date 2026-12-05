@@ -42,7 +42,7 @@ pub fn lookup_image(
         .unwrap_or_default();
     let simple = format!("{artist_esc}-{title_esc}");
     let name =
-        filesan::escape_str(&format!("{simple}.jpg"), '_', filesan::Mode::ALL);
+        filesan::escape_str(format!("{simple}.jpg"), '_', filesan::Mode::ALL);
     ImageLookup {
         rt_path,
         cache,

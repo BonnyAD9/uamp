@@ -80,32 +80,48 @@ impl UampService {
     }
 
     async fn serve_inner(&self, req: Request<Incoming>) -> Result<MyResponse> {
+        let origin = self.validate_request_origin(&req)?;
+        if !self.data.allow_remote_access() && origin < Origin::Local {
+            return Error::http(403, "Remote access is disabled.").err();
+        }
+
         match *req.method() {
-            Method::GET => self.serve_get(req).await,
-            Method::POST => self.serve_post(req).await,
+            Method::GET => self.serve_get(req, origin).await,
+            Method::POST => self.serve_post(req, origin).await,
             _ => Err(Error::http(405, "Unknown method.".to_string())),
         }
     }
 
-    async fn serve_get(&self, req: Request<Incoming>) -> Result<MyResponse> {
+    async fn serve_get(
+        &self,
+        req: Request<Incoming>,
+        origin: Origin,
+    ) -> Result<MyResponse> {
         match req.uri().path() {
-            "/api/ctrl" => self.handle_ctrl_api(req).await,
-            "/api/req" => self.handle_req_api(req).await,
-            "/api/sub" => self.handle_sub_api(req).await,
+            "/api/ctrl" => self.handle_ctrl_api(req, origin).await,
+            "/api/req" => self.handle_req_api(req, origin).await,
+            "/api/sub" => self.handle_sub_api(req, origin).await,
             "/api/marco" => Ok(string_response_cors("polo")),
-            "/api/img" => self.handle_img_api(req).await,
+            "/api/img" => self.handle_img_api(req, origin).await,
             v if v.starts_with("/app/") || v == "/app" => {
-                self.handle_app(v.strip_prefix("/app").unwrap()).await
+                self.handle_app(v.strip_prefix("/app").unwrap(), origin)
+                    .await
             }
             _ => Err(Error::http(404, "Unknown GET endpoint.".to_string())),
         }
     }
 
-    async fn serve_post(&self, req: Request<Incoming>) -> Result<MyResponse> {
+    async fn serve_post(
+        &self,
+        req: Request<Incoming>,
+        origin: Origin,
+    ) -> Result<MyResponse> {
         match req.uri().path() {
-            "/api/ctrl" => self.handle_ctrl_post_api(req).await,
-            "/api/unidecode" => self.handle_unidecode_api(req).await,
-            "/api/check_ctrl" => self.handle_check_ctrl_post_api(req).await,
+            "/api/ctrl" => self.handle_ctrl_post_api(req, origin).await,
+            "/api/unidecode" => self.handle_unidecode_api(req, origin).await,
+            "/api/check_ctrl" => {
+                self.handle_check_ctrl_post_api(req, origin).await
+            }
             _ => Err(Error::http(404, "Unknown POST endpoint.".to_string())),
         }
     }
@@ -113,9 +129,8 @@ impl UampService {
     async fn handle_ctrl_api(
         &self,
         req: Request<Incoming>,
+        origin: Origin,
     ) -> Result<MyResponse> {
-        let origin = self.validate_request_origin(&req)?;
-
         let url = uri_to_url(req.uri())?;
         let mut msgs: Vec<Msg> = vec![];
         // This is kind of dirty solution, but it works.
@@ -149,6 +164,7 @@ impl UampService {
     async fn handle_req_api(
         &self,
         req: Request<Incoming>,
+        _: Origin,
     ) -> Result<MyResponse> {
         let url = uri_to_url(req.uri())?;
         let mut reply = vec![];
@@ -184,6 +200,7 @@ impl UampService {
     async fn handle_sub_api(
         &self,
         _: Request<Incoming>,
+        _: Origin,
     ) -> Result<MyResponse> {
         let Some(s) = self.data.make_reciever() else {
             return Error::http(204, "No event source.").err();
@@ -195,6 +212,7 @@ impl UampService {
     async fn handle_img_api(
         &self,
         req: Request<Incoming>,
+        _: Origin,
     ) -> Result<MyResponse> {
         let url = uri_to_url(req.uri())?;
         let mut title = None;
@@ -231,7 +249,7 @@ impl UampService {
         }
     }
 
-    async fn handle_app(&self, path: &str) -> Result<MyResponse> {
+    async fn handle_app(&self, path: &str, _: Origin) -> Result<MyResponse> {
         let app_path = self.data.client.read().unwrap().clone();
         if fs::metadata(&app_path).await?.is_dir() {
             self.handle_app_dir(&app_path, path).await
@@ -243,6 +261,7 @@ impl UampService {
     async fn handle_ctrl_post_api(
         &self,
         mut req: Request<Incoming>,
+        origin: Origin,
     ) -> Result<MyResponse> {
         validate_content_type(&req, "application/json")?;
 
@@ -273,8 +292,6 @@ impl UampService {
             return Err(Error::http(413, "Too much data.".to_string()));
         }
 
-        let origin = self.validate_request_origin(&req)?;
-
         let id_msgs = serde_json::from_slice::<OneOrVec<IdControlMsg>>(&data)?;
         let mut msgs = Vec::with_capacity(id_msgs.len());
         for msg in id_msgs {
@@ -299,6 +316,7 @@ impl UampService {
     async fn handle_unidecode_api(
         &self,
         mut req: Request<Incoming>,
+        _: Origin,
     ) -> Result<MyResponse> {
         validate_content_type(&req, "text/plain")?;
 
@@ -335,6 +353,7 @@ impl UampService {
     async fn handle_check_ctrl_post_api(
         &self,
         mut req: Request<Incoming>,
+        _: Origin,
     ) -> Result<MyResponse> {
         validate_content_type(&req, "application/json")?;
 

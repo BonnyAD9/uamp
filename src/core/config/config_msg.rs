@@ -1,4 +1,4 @@
-use std::{env, time::Instant};
+use std::{env, sync::atomic::Ordering, time::Instant};
 
 use notify::Watcher;
 
@@ -68,6 +68,9 @@ impl Config {
         }
         if self.gapless() != new.gapless() {
             res |= Change::GAPLESS;
+        }
+        if self.allow_remote_access() != new.allow_remote_access() {
+            res |= Change::ALLOW_REMOTE_ACCESS;
         }
 
         new.change();
@@ -179,6 +182,12 @@ impl UampApp {
         if !restart_server && let Some(ref d) = self.jobs.server {
             if change.contains(Change::CACHE_PATH) {
                 *d.cache.write().unwrap() = self.config.cache_path().clone();
+            }
+            if change.contains(Change::ALLOW_REMOTE_ACCESS) {
+                d.allow_remote_access.store(
+                    self.config.allow_remote_access(),
+                    Ordering::Relaxed,
+                );
             }
             if change.contains(Change::SKIN) {
                 *d.client.write().unwrap() = self.config.skin().clone();

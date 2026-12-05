@@ -1,3 +1,4 @@
+/// Access control.
 #[derive(Debug, Clone, PartialEq, PartialOrd, Eq, Ord, Copy)]
 pub enum Origin {
     Remote,

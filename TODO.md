@@ -1,5 +1,4 @@
 # TODO
-- Add option to disable remote access over HTTP.
 - Don't send song paths to client.
 - Migrate off of astral-tokio-tar.
 - Save changes with swap files.

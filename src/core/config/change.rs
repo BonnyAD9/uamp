@@ -16,6 +16,7 @@ bitflags! {
         const CACHE_PATH = 0x800;
         const FADE_PLAY_PAUSE = 0x1000;
         const GAPLESS = 0x2000;
+        const ALLOW_REMOTE_ACCESS = 0x4000;
     }
 }
 

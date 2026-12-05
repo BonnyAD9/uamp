@@ -1,6 +1,9 @@
 use std::{
     path::PathBuf,
-    sync::{Arc, RwLock},
+    sync::{
+        Arc, RwLock,
+        atomic::{AtomicBool, Ordering},
+    },
 };
 
 use itertools::Either;
@@ -16,6 +19,7 @@ pub struct ServerData {
     pub cancel: CancellationToken,
     pub cache: Arc<RwLock<PathBuf>>,
     pub client: Arc<RwLock<PathBuf>>,
+    pub allow_remote_access: Arc<AtomicBool>,
 }
 
 const MAX_BROADCAST_CAPACITY: usize = 16;
@@ -28,6 +32,8 @@ impl ServerData {
             cancel: CancellationToken::new(),
             cache: Arc::new(conf.cache_path().clone().into()),
             client: Arc::new(conf.skin().clone().into()),
+            allow_remote_access: AtomicBool::new(conf.allow_remote_access())
+                .into(),
         }
     }
 
@@ -60,5 +66,9 @@ impl ServerData {
             |a| Some(a.subscribe()),
             |a| a.upgrade().map(|a| a.subscribe()),
         )
+    }
+
+    pub fn allow_remote_access(&self) -> bool {
+        self.allow_remote_access.load(Ordering::Relaxed)
     }
 }

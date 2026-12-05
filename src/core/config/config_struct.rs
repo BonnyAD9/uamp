@@ -42,6 +42,7 @@ use super::{CacheSize, song_pos_save::SongPosSave};
 )]
 #[class_type(Origin)]
 #[class_default(Origin::Local)]
+#[allow(clippy::duplicated_attributes)]
 pub struct Config {
     #[track_value(pub, pub, eq)]
     #[serde(default = "default::version")]
@@ -263,6 +264,12 @@ pub struct Config {
     #[track_value(pub, pub, eq)]
     #[serde(default = "default::default_run_type")]
     default_run_type: RunType,
+
+    #[track_value(pub, pub, eq)]
+    #[serde(default = "default::allow_remote_access")]
+    #[value_change(Change::ALLOW_REMOTE_ACCESS)]
+    #[class(Origin::Local)]
+    allow_remote_access: bool,
 
     // fields that aren't serialized
     #[serde(skip_serializing, default = "default::config_path")]

@@ -201,3 +201,7 @@ pub fn auto_restart() -> bool {
 pub fn default_run_type() -> RunType {
     RunType::WebClient
 }
+
+pub fn allow_remote_access() -> bool {
+    false
+}
