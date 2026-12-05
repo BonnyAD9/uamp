@@ -82,7 +82,7 @@ impl UampService {
     async fn serve_inner(&self, req: Request<Incoming>) -> Result<MyResponse> {
         let origin = self.validate_request_origin(&req)?;
         if !self.data.allow_remote_access() && origin < Origin::Local {
-            return Error::http(403, format!("Remote access is disabled for {origin:?}.")).err();
+            return Error::http(403, "Remote access is disabled.").err();
         }
 
         match *req.method() {
