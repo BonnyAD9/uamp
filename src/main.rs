@@ -69,6 +69,7 @@ fn start() -> Result<()> {
             Action::Internal(i) => i.act(&conf)?,
             Action::Man(m) => m.act()?,
             Action::Update(u) => u.act(&conf)?,
+            Action::InlineMpris(im) => im.act()?,
         }
     }
 

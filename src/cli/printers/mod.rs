@@ -1,6 +1,6 @@
 mod debug;
 mod json;
-mod pretty;
+pub mod pretty;
 mod print_style;
 mod ser;
 

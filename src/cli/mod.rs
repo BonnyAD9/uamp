@@ -2,6 +2,7 @@ mod action;
 mod args;
 mod config;
 mod help;
+mod inline_mpris;
 mod instance;
 mod internal;
 mod man;

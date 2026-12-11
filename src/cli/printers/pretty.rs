@@ -316,7 +316,7 @@ fn print_playlist_song(song: &Song, idx: Option<usize>, color: bool) {
     );
 }
 
-fn vblock(n: usize) -> char {
+pub fn vblock(n: usize) -> char {
     [' ', '▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'][n]
 }
 

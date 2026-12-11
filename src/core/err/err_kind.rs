@@ -98,4 +98,12 @@ pub enum ErrKind {
     Multiple(Vec<super::Error>),
     #[error(transparent)]
     Libloading(#[from] libloading::Error),
+    #[error(transparent)]
+    MprisDBus(#[from] mpris::DBusError),
+    #[error(transparent)]
+    MprisFindError(#[from] mpris::FindingError),
+    #[error(transparent)]
+    MprisProgress(#[from] mpris::ProgressError),
+    #[error(transparent)]
+    Termal(#[from] termal::Error),
 }

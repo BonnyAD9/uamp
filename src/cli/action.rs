@@ -1,3 +1,5 @@
+use crate::cli::inline_mpris;
+
 use super::{Instance, Man, Run, Shell, Update, internal::Internal};
 
 //===========================================================================//
@@ -21,4 +23,5 @@ pub enum Action {
     Man(Man),
     /// Update uamp.
     Update(Update),
+    InlineMpris(inline_mpris::Action),
 }

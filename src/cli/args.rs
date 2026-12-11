@@ -123,6 +123,10 @@ impl Args {
                 "internal" => self.internal(args)?,
                 "man" => self.man(args)?,
                 "update" => self.update(args)?,
+                "im" | "inline-mpris" => {
+                    self.should_exit = true;
+                    self.actions.push(Action::InlineMpris(args.next_sub()?))
+                }
                 "-h" | "--help" | "-?" => {
                     self.should_exit = true;
                     help_short(self.props.color);
