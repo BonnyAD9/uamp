@@ -6,6 +6,9 @@
   (`allow_remote_access`).
     - The remote access is now disabled by default.
 
+### Fixes
+- Push will now retain the playback state.
+
 ## 0.7.10
 ### New features
 - Add option to export playlists with `export-playlist` (e.g.

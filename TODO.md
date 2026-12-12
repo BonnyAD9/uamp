@@ -1,6 +1,5 @@
 # TODO
 ## Fixes
-- Push doesn't change playback state (continue playing).
 
 ## Potential issues
 - Don't send song paths to client.

@@ -109,10 +109,11 @@ impl UampApp {
                     self.config.default_base().clone(),
                     &self.player,
                 )?;
+                let play = self.player.is_playing();
                 self.player.push_playlist(
                     &mut self.library,
                     songs.into(),
-                    false,
+                    play,
                 );
                 self.client_update_set_playlist(|p| {
                     SubMsg::PushPlaylist(p.into())
