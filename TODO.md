@@ -1,20 +1,31 @@
 # TODO
+## Fixes
+- Push doesn't change playback state (continue playing).
+
+## Potential issues
 - Don't send song paths to client.
 - Migrate off of astral-tokio-tar.
 - Save changes with swap files.
-- Push doesn't change playback state (continue playing).
+
+## Optimizations
 - Avoid redundant tag information in library when saving to json.
-- Sort by album artist.
-- Proper support for multidisc albums.
+
+## Refactor
 - Transition from json.
 - Refactor cli code with new pareg features.
+- Migrate off of tokio.
+
+## Features
+- Sort by album artist.
+- Proper support for multidisc albums.
+- Importing playlists.
+- Optional statistics (playtime for each song)
 - Generic CLI interface (checks if instance runs, if not realizes without it)
 - Custom format for listing songs.
 - TUI
 - Tag editor
 - GUI
 - Grououping by albums and artists
-- Migrate off of tokio.
 - Add support for xspf.
 
 # known issues
