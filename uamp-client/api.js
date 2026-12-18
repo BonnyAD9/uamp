@@ -31,6 +31,23 @@ export default class Api {
     }
 
     /**
+     * Validates ctrl action strings against the API.
+     * @param {string[]} actions - ctrl action strings to validate
+     * @returns {Promise<(string|null)[]>} null when valid, else error string
+     */
+    static async checkCtrl(actions) {
+        const res = await fetch("/api/check_ctrl", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(actions),
+        });
+        if (!res.ok) {
+            throw new Error(`HTTP error (status: ${res.status}).`);
+        }
+        return res.json();
+    }
+
+    /**
      * Sends push playlist API ctrl post request.
      * @param {Song[]} songs - songs to be pushed to the playlist
      * @param {number} pos - playing song in the playlist

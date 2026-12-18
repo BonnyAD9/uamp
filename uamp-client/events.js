@@ -1,6 +1,7 @@
 import App from "./app.js";
 import "./ui/components.js";
 import "./ui/context-menu.js";
+import { syncStatefulIcons } from "./ui/controls/stateful-icons.js";
 import { spawnScreens } from "./ui/pages.js";
 
 spawnScreens();
@@ -117,6 +118,7 @@ function connectSSE() {
         eventSource.addEventListener(event, async (e) => {
             const data = e.data ? JSON.parse(e.data) : null;
             await handler(data);
+            syncStatefulIcons();
         });
     });
 
