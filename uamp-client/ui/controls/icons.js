@@ -1,0 +1,37 @@
+/**
+ * List of icons in the `/app/assets/svg/` folder, because there's no way to
+ * get all the icons.
+ */
+export const AVAILABLE_ICONS = [
+    "play.svg",
+    "pause.svg",
+    "play_pause.svg",
+    "stop.svg",
+    "previous.svg",
+    "next.svg",
+    "rewind.svg",
+    "fast_forward.svg",
+    "push.svg",
+    "pop.svg",
+    "add.svg",
+    "check.svg",
+    "trash.svg",
+    "point_up.svg",
+    "point_down.svg",
+    "circle.svg",
+    "volume_0.svg",
+    "volume_1.svg",
+    "volume_2.svg",
+    "volume_3.svg",
+    "volume_4.svg",
+    "no_volume_0.svg",
+    "no_volume_1.svg",
+    "no_volume_2.svg",
+    "no_volume_3.svg",
+    "no_volume_4.svg",
+    "icon.svg",
+    "icon_light.svg",
+    "icon_com.svg",
+    "icon_light_com.svg",
+    "img_placeholder.svg",
+];

@@ -1,5 +1,6 @@
 import Api from "../../api.js";
 import { onSongIconLoad } from "../colors.js";
+import { EditableControls } from "../controls/editable-controls.js";
 import Duration from "../../helper/duration.js";
 import Album from "../../library/album.js";
 import VirtualTable from "../virtual-table.js";
@@ -33,6 +34,8 @@ export default class PlayerBar extends HTMLElement {
         this.total = null;
 
         this.table = null;
+        this.controls = null;
+        this.editableControls = null;
     }
 
     connectedCallback() {
@@ -63,8 +66,12 @@ export default class PlayerBar extends HTMLElement {
         this.volumeIcon = this.querySelector(".volume img");
         this.playlistLabel = this.querySelector("#barPlaylistLabel");
 
-        this.renderControls(DEFAULT_CONTROLS);
-        this.playBtn = this.querySelector("#play");
+        this.editableControls = new EditableControls({
+            container: this.controls,
+            storageKey: "player-bar",
+            defaults: DEFAULT_CONTROLS,
+            itemClass: "control",
+        });
 
         this.#setupListeners();
     }
@@ -90,8 +97,6 @@ export default class PlayerBar extends HTMLElement {
     setPlaying(playing) {
         if (this.playing === playing) return;
         this.playing = playing;
-
-        this.#updatePlayBtn(playing);
 
         if (playing) {
             this.lastUpdate = performance.now();
@@ -175,27 +180,12 @@ export default class PlayerBar extends HTMLElement {
      * @param {BarControl[]} controls - controls configuration
      */
     renderControls(controls) {
-        this.controls.innerHTML = "";
-        controls.forEach((ctrl) => {
-            const btn = document.createElement("svg-icon");
-            btn.setAttribute("src", ctrl.icon);
-            btn.classList.add("control");
-
-            if (ctrl.id) btn.id = ctrl.id;
-            btn.dataset.action = ctrl.action;
-
-            this.controls.appendChild(btn);
-        });
+        this.editableControls.setControls(controls, false);
     }
 
     /** Adds all required bar element listeners */
     #setupListeners() {
         this.songIcon.addEventListener("load", onSongIconLoad);
-
-        this.controls.addEventListener("click", (e) => {
-            const btn = e.target.closest(".control");
-            if (btn?.dataset?.action) Api.ctrl(btn.dataset.action);
-        });
 
         this.slider.addEventListener("input", () => {
             const pos = this.#getProgressPos()?.format();
@@ -238,16 +228,6 @@ export default class PlayerBar extends HTMLElement {
         if (!this.classList.contains("active")) return;
         e.stopPropagation();
         action(app.player.getPlaying());
-    }
-
-    /** Runs the play button svg animation based on playing state. */
-    async #updatePlayBtn(playing) {
-        if (!this.playBtn) return;
-
-        if (this.playBtn.waitReady) await this.playBtn.waitReady();
-
-        const anim = playing ? "from_play_to_pause" : "from_pause_to_play";
-        this.playBtn.triggerAnimation(anim);
     }
 
     /** Starts the progress bar animation. */
