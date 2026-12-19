@@ -240,7 +240,7 @@ table.songs thead {
     width: 100%;
 }
 
-.screen:not(#playlist) table thead th span {
+.screen:not(#playlist, #tag-detail) table thead th span {
     cursor: pointer;
     position: relative;
     display: inline-block;
@@ -1824,4 +1824,128 @@ svg-icon svg {
         flex: 1 1 calc(100% - 5px);
         max-width: calc(100% - 5px);
     }
+}
+
+.tags-toggle,
+.tags-clear,
+.library-tags button {
+    background: var(--bg-lighter);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 5px 10px;
+    color: var(--fg);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.tags-toggle::after {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin: 0 2px 3px 9px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.tags-toggle[aria-expanded="true"]::after {
+    transform: translateY(3px) rotate(225deg);
+}
+
+.tags-toggle:has(+ .tags-clear:not([hidden])),
+.tags-clear:hover {
+    color: var(--primary);
+}
+
+.tags-clear {
+    background: transparent;
+    color: var(--fg2);
+}
+
+.tags-toggle:hover,
+.library-tags button:hover {
+    border-color: var(--primary);
+}
+
+.library-tags {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 5px 0;
+    border-radius: 10px;
+    color: var(--fg2);
+    font-size: 13px;
+    gap: 6px;
+    max-height: 22vh;
+    overflow-y: auto;
+}
+
+.library-tags button {
+    border-radius: 16px;
+    overflow-wrap: anywhere;
+}
+
+.library-tags button[aria-pressed="true"] {
+    background: var(--primary);
+    color: var(--bg-dark);
+}
+
+.library-empty {
+    padding: 24px;
+    text-align: center;
+    color: var(--fg2);
+}
+
+/* Tag browser */
+.tag-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+    gap: 8px;
+    padding-top: 6px;
+}
+
+.tag-list button {
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--bg-lighter);
+    color: var(--fg);
+    font: inherit;
+    padding: 6px 12px;
+    cursor: pointer;
+}
+
+.tag-list button:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    background: var(--bg-light);
+    text-align: left;
+}
+
+.tag-list button::before {
+    content: "#";
+    color: var(--primary);
+    font-size: 22px;
+}
+
+.tag-list span {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.tag-list small {
+    color: var(--fg2);
+}
+
+.tag-list button:hover,
+.tags-back:hover {
+    border-color: var(--primary);
+    background: var(--bg-lighter);
+}
+
+tag-screen h1 {
+    padding-inline: 6px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }

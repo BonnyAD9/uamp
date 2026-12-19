@@ -25,6 +25,7 @@ export default class App {
         this.playerBar = document.querySelector("player-bar");
 
         this.libraryScreen = document.querySelector("library-screen");
+        this.tagsScreen = document.querySelector("tags-screen");
         this.albumsScreen = document.querySelector("albums-screen");
         this.artistsScreen = document.querySelector("artists-screen");
         this.playlistScreen = document.querySelector("playlist-screen");
@@ -37,17 +38,17 @@ export default class App {
     async init(data) {
         this.config.init(data.config).then(() => this.config.render());
 
-        console.log(data);
         this.library = new Library(data.library);
         /** @type {Player} */
         this.player = new Player(data.player, this.library);
+        this.libraryScreen.setLibrary(this.library);
         /** @type {Timestamp} */
         this.position = data.position && Timestamp.from(data.position);
         this.playerBar.updateTimestamp(this.position);
 
         this.playlistTab = 0;
 
-        this.navigateTo(this.activeScreen.replace("#", ""));
+        this.navigateTo(this.activeScreen.slice(1), this.activeScreenArgs, false);
         this.playerBar.table.render();
     }
 
@@ -211,10 +212,6 @@ export default class App {
     displayAlbums = () => this.albumsScreen.display(this.library.albums);
     displayArtists = () => this.artistsScreen.display(this.library.artists);
 
-    searchLibrary = (e) => {
-        this.library.searchLibrary(e.detail);
-        this.libraryScreen.render();
-    };
     searchAlbums = (e) => {
         this.library.searchAlbums(e.detail);
         this.displayAlbums();

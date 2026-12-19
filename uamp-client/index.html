@@ -17,6 +17,7 @@
             </p>
             <p class="nosel grad-hover" data-screen="albums">Albums</p>
             <p class="nosel grad-hover" data-screen="artists">Artists</p>
+            <p class="nosel grad-hover" data-screen="tags">Tags</p>
             <p class="nosel grad-hover" data-screen="playlist">Playlist</p>
             <div class="spacer"></div>
             <p class="nosel grad-hover" data-screen="settings">Settings</p>
@@ -27,6 +28,8 @@
         <album-screen id="album-detail"></album-screen>
         <artists-screen id="artists"></artists-screen>
         <artist-screen id="artist-detail"></artist-screen>
+        <tags-screen id="tags"></tags-screen>
+        <tag-screen id="tag-detail"></tag-screen>
         <playlist-screen id="playlist"></playlist-screen>
 
         <section id="settings" class="screen">
@@ -106,9 +109,34 @@
     </template>
 
     <template id="library-screen-template">
-        <screen-header title="Library" oninput="app.searchLibrary(event)">
+        <screen-header title="Library" oninput="app.libraryScreen.filter()">
         </screen-header>
+        <div class="library-tags" aria-label="Filter by tag" role="group">
+            <div class="tag-options" role="group" aria-label="Filter by tag"></div>
+        </div>
+        <p class="library-empty" role="status" hidden>No songs match your filters.</p>
         <div class="screen-wrapper"></div>
+    </template>
+
+    <template id="tags-screen-template">
+        <screen-header title="Tags" oninput="app.tagsScreen.search()">
+        </screen-header>
+        <div class="screen-wrapper">
+            <div class="tag-list"></div>
+            <p class="library-empty" role="status"></p>
+        </div>
+    </template>
+
+    <template id="tag-screen-template">
+        <div class="header">
+            <div class="header-row">
+                <h1 class="filler"></h1>
+                <!-- TODO: add action buttons? Needs to pass the tag ig. -->
+            </div>
+        </div>
+        <div class="screen-wrapper">
+            <p class="library-empty" role="status"></p>
+        </div>
     </template>
 
     <template id="albums-screen-template">

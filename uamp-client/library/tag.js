@@ -16,8 +16,18 @@ export default class Tag {
         this.hidden = hidden;
     }
 
+    #members;
+
+    /** @param {Song} song */
+    hasSong(song) {
+        this.#members ??= new Set(this.songs);
+        return this.#members.has(song);
+    }
+
     static from(obj, allSongs) {
-        const songs = obj.songs.map((s, _) => allSongs[s]);
+        const songs = obj.songs
+            .map((id) => allSongs[id])
+            .filter((song) => song && !song.deleted);
         return new Tag(obj.name, songs, Boolean(obj.hidden));
     }
 }

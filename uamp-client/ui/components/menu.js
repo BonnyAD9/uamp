@@ -31,6 +31,7 @@ export default class Menu extends HTMLElement {
      * @param {string} screen - screen to highlight item for
      */
     highlight(screen) {
+        if (screen === "tag-detail") screen = "tags";
         this.dom.navs.forEach((p) =>
             p.classList.toggle("active", p.dataset.screen === screen),
         );
