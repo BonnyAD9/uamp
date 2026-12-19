@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use serde::Deserialize;
 
 use crate::core::{
@@ -7,7 +9,7 @@ use crate::core::{
     player::Playlist,
     server::{
         SubMsg,
-        sub::{InsertIntoPlaylist, PlaylistJump, RemoveFromPlaylist},
+        sub::{self, InsertIntoPlaylist, PlaylistJump, RemoveFromPlaylist},
     },
 };
 
@@ -35,6 +37,17 @@ pub enum IdControlMsg {
         playlist: usize,
     },
     SetConfig(serde_json::Value),
+    /// This does nothing if songs is empty. It is not possible to have empty
+    /// tag.
+    AddTag {
+        hidden: Option<bool>,
+        name: Arc<str>,
+        songs: Vec<SongId>,
+    },
+    RemoveTag {
+        name: Arc<str>,
+        songs: Vec<SongId>,
+    },
 }
 
 impl IdControlMsg {
@@ -125,6 +138,29 @@ impl UampApp {
             }
             IdControlMsg::SetConfig(cfg) => {
                 return Ok(vec![ConfigMsg::Set(cfg).into()]);
+            }
+            IdControlMsg::AddTag {
+                hidden,
+                name,
+                mut songs,
+            } => {
+                songs.retain(|s| !self.library[s].is_deleted());
+                if songs.is_empty() {
+                    return Ok(vec![]);
+                }
+                self.library.add_tag(hidden, name.clone(), &songs);
+                self.client_update(SubMsg::AddTag(
+                    sub::AddTag::new(hidden, name, songs).into(),
+                ));
+            }
+            IdControlMsg::RemoveTag { name, songs } => {
+                if songs.is_empty() {
+                    return Ok(vec![]);
+                }
+                self.library.remove_tag(&name, &songs);
+                self.client_update(SubMsg::RemoveTag(
+                    sub::RemoveTag::new(name, songs).into(),
+                ));
             }
         }
         Ok(vec![])
