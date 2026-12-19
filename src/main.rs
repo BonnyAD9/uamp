@@ -22,6 +22,7 @@ mod core;
 mod env;
 mod ext;
 mod web_client;
+mod core2;
 
 fn main() -> ExitCode {
     let _ = match start_logger() {
