@@ -37,6 +37,7 @@ export default class App {
     async init(data) {
         this.config.init(data.config).then(() => this.config.render());
 
+        console.log(data);
         this.library = new Library(data.library);
         /** @type {Player} */
         this.player = new Player(data.player, this.library);

@@ -2,6 +2,7 @@ import Album from "./album.js";
 import Artist from "./artist.js";
 import Song from "./song.js";
 import Sorter from "./sorter.js";
+import Tag from "./tag.js";
 
 /**
  * @typedef {Object} LibraryData
@@ -16,7 +17,7 @@ export default class Library {
      * Creates new library from the given library data
      * @param {LibraryData} library
      */
-    constructor({ songs, tmp_songs, artists, albums }) {
+    constructor({ songs, tmp_songs, artists, albums, tags }) {
         /** @type {Song[]} */
         this.allSongs = songs.map((s, i) => Song.from(i, s));
         /** @type {Object<string, Album>} */
@@ -32,6 +33,11 @@ export default class Library {
 
         /** @type {Song[]} */
         this.tmpSongs = tmp_songs.map((s, i) => Song.from(-i - 1, s));
+        /** @type {Object<string, Tag>} */
+        this.tags = Object.entries(tags).reduce((acc, [id, t]) => {
+            acc[id] = Tag.from(t, this.allSongs);
+            return acc;
+        }, {});
 
         /** @type {Sorter} */
         this.songs = new Sorter("id");
@@ -53,6 +59,7 @@ export default class Library {
             tmp_songs: [],
             artists: [],
             albums: [],
+            tags: {},
         });
     }
 
@@ -178,7 +185,7 @@ export default class Library {
         this.albums.toggleSort(key);
         return this.albums;
     }
-    
+
     /**
      * Sorts artists by the given key.
      * @param {string} key - key to sort by
