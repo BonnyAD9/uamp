@@ -76,6 +76,39 @@ export default class Library {
         return this.allSongs[id];
     }
 
+    deleteTag(name) {
+        const tags = { ...this.tags };
+        delete tags[name];
+        this.tags = tags;
+    }
+
+    /** Apply a server tag event, keeping re-added songs at the end. */
+    updateTag({ name, songs, hidden }, remove = false) {
+        const tag = Object.hasOwn(this.tags, name) ? this.tags[name] : null;
+        if (remove && !tag) return;
+
+        const ids = new Set(songs);
+        const members = tag?.songs.filter((song) => !ids.has(song.id)) ?? [];
+        if (!remove) {
+            for (const id of ids) {
+                const song = this.getSong(id);
+                if (song && !song.deleted) members.push(song);
+            }
+        }
+
+        if (members.length == 0) {
+            const next = { ...this.tags };
+            delete next[name];
+            this.tags = next;
+            return;
+        }
+
+        this.tags = {
+            ...this.tags,
+            [name]: new Tag(name, members, hidden ?? tag?.hidden ?? false),
+        };
+    }
+
     /**
      * @returns {Album[]} all library albums
      */

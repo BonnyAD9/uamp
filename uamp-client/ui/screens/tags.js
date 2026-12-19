@@ -23,6 +23,7 @@ export default class TagsScreen extends Screen {
         for (const [id, tag] of entries) {
             const row = document.createElement("button");
             row.type = "button";
+            row.dataset.tagId = id;
 
             const name = document.createElement("span");
             name.textContent = tag.name;

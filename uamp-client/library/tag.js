@@ -11,7 +11,8 @@ export default class Tag {
         /** @type {string} */
         this.name = name;
         /** @type {Song[]} */
-        this.songs = songs;
+        this.#members = new Set(songs);
+        this.songs = [...this.#members];
         /** @type {boolean} */
         this.hidden = hidden;
     }
@@ -20,7 +21,6 @@ export default class Tag {
 
     /** @param {Song} song */
     hasSong(song) {
-        this.#members ??= new Set(this.songs);
         return this.#members.has(song);
     }
 

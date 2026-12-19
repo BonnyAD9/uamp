@@ -97,6 +97,30 @@ export default class Api {
         ];
         return Api.postCtrl(data);
     }
+
+    /**
+     * Adds the given songs to the tag.
+     * @param {string} name - tag name
+     * @param {Song[]} songs - songs to add to tag
+     * @returns {Promise} fetch promise
+     */
+    static async addTag(name, songs) {
+        return Api.postCtrl({
+            AddTag: { name, hidden: null, songs: songs.map((s) => s.id) },
+        });
+    }
+
+    /**
+     * Removes the given songs from the tag.
+     * @param {string} name - tag name
+     * @param {Song[]} songs - songs to remove from tag
+     * @returns {Promise} fetch promise
+     */
+    static async removeTag(name, songs) {
+        return Api.postCtrl({
+            RemoveTag: { name, songs: songs.map((s) => s.id) },
+        });
+    }
 }
 
 window.apiCtrl = Api.ctrl;

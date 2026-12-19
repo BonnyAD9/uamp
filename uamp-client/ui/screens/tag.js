@@ -30,7 +30,14 @@ export default class TagScreen extends Screen {
     }
 
     onNavigate({ id }) {
-        const tag = app.library.tags[id];
+        this.scrollTop = 0;
+        this.render(id);
+    }
+
+    render(id) {
+        const tag = Object.hasOwn(app.library.tags, id)
+            ? app.library.tags[id]
+            : null;
         this.songs = tag?.songs ?? [];
 
         this.heading.textContent = tag?.name ?? "Tag unavailable";
@@ -40,7 +47,6 @@ export default class TagScreen extends Screen {
         this.empty.textContent = tag
             ? "No songs in this tag yet."
             : "This tag is no longer in the library.";
-        this.scrollTop = 0;
 
         this.table.render();
         document.querySelector("nav-menu").setLabel(this.songs);

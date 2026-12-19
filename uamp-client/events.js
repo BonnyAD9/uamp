@@ -105,6 +105,8 @@ const SSE_HANDLERS = {
     "client-changed": () => window.location.reload(),
     "config-changed": async (data) => app.config.init(data),
     "remove-playlist": (id) => app.removePlaylist(id),
+    "add-tag": (data) => app.addTag(data),
+    "remove-tag": (data) => app.removeTag(data),
 };
 
 /** @type {EventSource|null} */

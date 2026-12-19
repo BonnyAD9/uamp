@@ -1,10 +1,12 @@
 /**
  * @typedef {Object} ContextMenuItem
  * @property {string} label
+ * @property {boolean} [danger]
  * @property {(object) => {}} action
  */
 
 import Api from "../api.js";
+import { confirmTagDeletion, tagActions } from "./tag-dialog.js";
 
 /**
  * Abstract context menu implementation (menu on right click).
@@ -32,6 +34,7 @@ class ContextMenu {
         items.forEach((item) => {
             const li = document.createElement("li");
             li.textContent = item.label;
+            if (item.danger) li.classList.add("danger");
             li.onclick = () => {
                 item.action(data);
                 this.hide();
@@ -62,31 +65,14 @@ class ContextMenu {
 export const contextMenu = new ContextMenu();
 
 document.addEventListener("contextmenu", (e) => {
-    const songRow = e.target.closest(".with-song-context tr");
-    if (songRow) {
-        contextMenu.show(e, SONG_CONTEXT_ITEMS, songRow.dataset.songId);
-        return;
-    }
+    for (const { selector, resolve } of CONTEXT_TARGETS) {
+        const target = e.target.closest(selector);
+        if (!target) continue;
 
-    const albumCard = e.target.closest(".with-album-context .card");
-    if (albumCard) {
-        contextMenu.show(e, ALBUM_CONTEXT_ITEMS, albumCard.dataset.index);
-        return;
-    }
+        const menu = resolve(target);
+        if (!menu) return;
 
-    const artistRow = e.target.closest(".with-artist-context tr");
-    if (artistRow) {
-        contextMenu.show(e, ARTIST_CONTEXT_ITEMS, artistRow.dataset.index);
-        return;
-    }
-
-    const plRow = e.target.closest(".with-playlist-context tr");
-    if (plRow) {
-        const data = {
-            id: Number(plRow.dataset.index),
-            playlist: app.playlistTab,
-        };
-        contextMenu.show(e, PLAYLIST_CONTEXT_ITEMS, data);
+        contextMenu.show(e, menu.items, menu.data);
         return;
     }
 });
@@ -100,50 +86,28 @@ function insertSongs(songs, next, playlist = 0) {
     Api.insertIntoPlaylist(songs, id, playlist);
 }
 
-export const SONG_CONTEXT_ITEMS = [
-    {
-        label: "Play Next",
-        action: (i) => insertSongs([app.library.getSong(i)], true),
-    },
-    {
-        label: "Add to Queue",
-        action: (i) => insertSongs([app.library.getSong(i)], false),
-    },
-];
+function queueItems(getSongs) {
+    return [
+        {
+            label: "Play Next",
+            action: (i) => insertSongs(getSongs(i), true),
+        },
+        {
+            label: "Add to Queue",
+            action: (i) => insertSongs(getSongs(i), false),
+        },
+    ];
+}
 
-export const ALBUM_CONTEXT_ITEMS = [
-    {
-        label: "Play Next",
-        action: (id) => {
-            const album = app.library.allAlbums[id];
-            if (album) insertSongs(album.songs.get(), true);
-        },
-    },
-    {
-        label: "Add to Queue",
-        action: (id) => {
-            const album = app.library.allAlbums[id];
-            if (album) insertSongs(album.songs.get(), false);
-        },
-    },
-];
+export const SONG_CONTEXT_ITEMS = queueItems((id) => [app.library.getSong(id)]);
 
-export const ARTIST_CONTEXT_ITEMS = [
-    {
-        label: "Play Next",
-        action: (id) => {
-            const artist = app.library.allArtists[id];
-            if (artist) insertSongs(artist.songs.get(), true);
-        },
-    },
-    {
-        label: "Add to Queue",
-        action: (id) => {
-            const artist = app.library.allArtists[id];
-            if (artist) insertSongs(artist.songs.get(), false);
-        },
-    },
-];
+export const ALBUM_CONTEXT_ITEMS = queueItems(
+    (id) => app.library.allAlbums[id]?.songs.get() ?? [],
+);
+
+export const ARTIST_CONTEXT_ITEMS = queueItems(
+    (id) => app.library.allArtists[id]?.songs.get() ?? [],
+);
 
 export const PLAYLIST_CONTEXT_ITEMS = [
     {
@@ -163,13 +127,73 @@ export const PLAYLIST_CONTEXT_ITEMS = [
         label: "Remove from Playlist",
         action: ({ id, playlist }) =>
             Api.removeFromPlaylist([[id, id + 1]], playlist),
-        // Api.removeFromPlaylist(
-        //     [
-        //         [0, 5],
-        //         [5, 8],
-        //         [9, 10],
-        //     ],
-        //     playlist,
-        // ),
+    },
+];
+
+const CONTEXT_TARGETS = [
+    {
+        selector: ".tag-list button[data-tag-id]",
+        resolve: (el) => {
+            const tag = app.library.tags[el.dataset.tagId];
+            if (!tag) return null;
+
+            const items = tag.songs.length
+                ? [...queueItems(() => tag.songs), ...tagActions(tag.songs)]
+                : [];
+            items.push({
+                label: "Delete tag",
+                danger: true,
+                action: () => confirmTagDeletion(tag.name),
+            });
+            return { items, data: tag };
+        },
+    },
+    {
+        selector: ".with-song-context tr[data-song-id]",
+        resolve: (el) => {
+            const id = Number(el.dataset.songId);
+            const songs = [app.library.getSong(id)];
+            return {
+                items: [...SONG_CONTEXT_ITEMS, ...tagActions(songs)],
+                data: id,
+            };
+        },
+    },
+    {
+        selector: ".with-album-context .card",
+        resolve: (el) => {
+            const id = el.dataset.index;
+            const songs = app.library.allAlbums[id]?.songs.get() ?? [];
+            return {
+                items: [...ALBUM_CONTEXT_ITEMS, ...tagActions(songs)],
+                data: id,
+            };
+        },
+    },
+    {
+        selector: ".with-artist-context tr[data-index]",
+        resolve: (el) => {
+            const id = el.dataset.index;
+            const songs = app.library.allArtists[id]?.songs.get() ?? [];
+            return {
+                items: [...ARTIST_CONTEXT_ITEMS, ...tagActions(songs)],
+                data: id,
+            };
+        },
+    },
+    {
+        selector: ".with-playlist-context tr[data-index]",
+        resolve: (el) => {
+            const data = {
+                id: Number(el.dataset.index),
+                playlist: app.playlistTab,
+            };
+            const song = app.player.getPlaylist(data.playlist)?.songs[data.id];
+            const songs = song ? [song] : [];
+            return {
+                items: [...PLAYLIST_CONTEXT_ITEMS, ...tagActions(songs)],
+                data,
+            };
+        },
     },
 ];

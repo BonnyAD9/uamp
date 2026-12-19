@@ -60,18 +60,18 @@ class ControlModal {
         if (this.overlay) return;
 
         const overlay = document.createElement("div");
-        overlay.className = "control-modal-overlay";
+        overlay.className = "modal-overlay";
 
         const modal = document.createElement("form");
-        modal.className = "control-modal";
+        modal.className = "modal";
         modal.noValidate = true;
 
         const header = document.createElement("div");
-        header.className = "control-modal-header";
+        header.className = "modal-header";
         this.heading = document.createElement("h2");
         const closeBtn = document.createElement("button");
         closeBtn.type = "button";
-        closeBtn.className = "control-modal-close";
+        closeBtn.className = "modal-close";
         closeBtn.textContent = "×";
         closeBtn.title = "Close";
         closeBtn.onclick = () => this.close();
@@ -82,7 +82,7 @@ class ControlModal {
         this.actionInput.className = "form-input";
         this.actionInput.placeholder = "pp";
         this.actionStatus = document.createElement("span");
-        this.actionStatus.className = "control-modal-status";
+        this.actionStatus.className = "modal-status";
         const actionGroup = makeField(
             "Action",
             this.actionInput,
@@ -129,10 +129,10 @@ class ControlModal {
 
     #buildIconField() {
         const iconGroup = document.createElement("div");
-        iconGroup.className = "control-modal-field";
+        iconGroup.className = "modal-field";
 
         const iconLabel = document.createElement("span");
-        iconLabel.className = "control-modal-label";
+        iconLabel.className = "modal-label";
         iconLabel.textContent = "Icon (/app/assets/svg/...)";
 
         const iconRow = document.createElement("div");
@@ -149,7 +149,7 @@ class ControlModal {
         iconRow.append(preview, this.iconInput);
 
         this.iconStatus = document.createElement("span");
-        this.iconStatus.className = "control-modal-status";
+        this.iconStatus.className = "modal-status";
 
         this.iconGrid = document.createElement("div");
         this.iconGrid.className = "icon-picker-grid";
@@ -176,11 +176,11 @@ class ControlModal {
 
     #buildFooter() {
         const footer = document.createElement("div");
-        footer.className = "control-modal-footer";
+        footer.className = "modal-footer";
 
         this.deleteBtn = document.createElement("button");
         this.deleteBtn.type = "button";
-        this.deleteBtn.className = "control-modal-btn danger";
+        this.deleteBtn.className = "modal-btn danger";
         this.deleteBtn.textContent = "Delete";
         this.deleteBtn.onclick = () => {
             if (this.onDelete) this.onDelete();
@@ -188,17 +188,17 @@ class ControlModal {
         };
 
         const spacer = document.createElement("div");
-        spacer.className = "control-modal-spacer";
+        spacer.className = "modal-spacer";
 
         const cancelBtn = document.createElement("button");
         cancelBtn.type = "button";
-        cancelBtn.className = "control-modal-btn";
+        cancelBtn.className = "modal-btn";
         cancelBtn.textContent = "Cancel";
         cancelBtn.onclick = () => this.close();
 
         this.saveBtn = document.createElement("button");
         this.saveBtn.type = "submit";
-        this.saveBtn.className = "control-modal-btn primary";
+        this.saveBtn.className = "modal-btn primary";
         this.saveBtn.textContent = "Save";
 
         footer.append(this.deleteBtn, spacer, cancelBtn, this.saveBtn);
@@ -337,16 +337,16 @@ function splitCtrlActions(query) {
 /** Creates the modal field. */
 function makeField(label, input, hint = "") {
     const field = document.createElement("label");
-    field.className = "control-modal-field";
+    field.className = "modal-field";
 
     const labelEl = document.createElement("span");
-    labelEl.className = "control-modal-label";
+    labelEl.className = "modal-label";
     labelEl.textContent = label;
 
     field.append(labelEl);
     if (hint) {
         const hintEl = document.createElement("span");
-        hintEl.className = "control-modal-hint";
+        hintEl.className = "modal-hint";
         hintEl.textContent = hint;
         field.appendChild(hintEl);
     }

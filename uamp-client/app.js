@@ -48,7 +48,11 @@ export default class App {
 
         this.playlistTab = 0;
 
-        this.navigateTo(this.activeScreen.slice(1), this.activeScreenArgs, false);
+        this.navigateTo(
+            this.activeScreen.slice(1),
+            this.activeScreenArgs,
+            false,
+        );
         this.playerBar.table.render();
     }
 
@@ -198,6 +202,36 @@ export default class App {
                 this.library.tmpSongs.push(Song.empty(eid));
             }
             this.library.tmpSongs[id] = Song.from(tid, song);
+        }
+    }
+
+    /**
+     * Adds the given Tag to the given songs.
+     * @param {*} data - SSE event data
+     */
+    addTag(data) {
+        this.library.updateTag(data);
+        this.#refreshTags(data.name);
+    }
+
+    /**
+     * Removes the given Tag from the given songs.
+     * @param {*} data - SSE event data.
+     */
+    removeTag(data) {
+        this.library.updateTag(data, true);
+        this.#refreshTags(data.name);
+    }
+
+    #refreshTags(name) {
+        this.libraryScreen.setLibrary(this.library);
+        if (this.activeScreen === "#library") this.libraryScreen.render();
+        if (this.activeScreen === "#tags") this.tagsScreen.onNavigate();
+        if (
+            this.activeScreen === "#tag-detail" &&
+            this.activeScreenArgs.id === name
+        ) {
+            document.querySelector("tag-screen").render(name);
         }
     }
 

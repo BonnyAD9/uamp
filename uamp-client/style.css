@@ -1564,23 +1564,37 @@ svg-icon svg {
     padding-bottom: 4px !important;
 }
 
-.control-modal-overlay {
+/* Shared dialog styles for editable controls and tag actions. */
+.modal-overlay,
+.modal-dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+}
+
+.modal-dialog {
+    margin: auto;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+}
+
+.modal-overlay {
     position: fixed;
     inset: 0;
     z-index: 200;
-    background-color: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(4px);
     display: none;
     align-items: center;
     justify-content: center;
     padding: 12px;
 }
 
-.control-modal-overlay.open {
+.modal-overlay.open {
     display: flex;
 }
 
-.control-modal {
+.modal {
     background-color: var(--bg-light);
     border: 1px solid var(--bg-lighter);
     border-radius: 12px;
@@ -1595,19 +1609,19 @@ svg-icon svg {
     color: var(--fg);
 }
 
-.control-modal-header {
+.modal-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
 }
 
-.control-modal-header h2 {
+.modal-header h2 {
     font-size: 18px;
     font-weight: normal;
     color: var(--fg);
 }
 
-.control-modal-close {
+.modal-close {
     appearance: none;
     border: none;
     background: transparent;
@@ -1619,43 +1633,47 @@ svg-icon svg {
     border-radius: 6px;
 }
 
-.control-modal-close:hover {
+.modal-close:hover {
     color: var(--fg);
     background-color: var(--bg-lighter);
 }
 
-.control-modal-field {
+.modal-field {
     display: flex;
     flex-direction: column;
     gap: 4px;
 }
 
-.control-modal-label {
+.modal-field select {
+    appearance: auto;
+}
+
+.modal-label {
     font-size: 13px;
     color: var(--fg2);
 }
 
-.control-modal-hint {
+.modal-hint {
     font-size: 11px;
     color: var(--fg-sec);
     padding-left: 2px;
 }
 
-.control-modal-status {
+.modal-status {
     font-size: 11px;
     min-height: 14px;
     color: var(--fg-sec);
 }
 
-.control-modal-status.error {
+.modal-status.error {
     color: #ff6b6b;
 }
 
-.control-modal-status.valid {
+.modal-status.valid {
     color: #6be585;
 }
 
-.control-modal-status.warn {
+.modal-status.warn {
     color: var(--primary);
 }
 
@@ -1722,18 +1740,18 @@ svg-icon svg {
     background-color: var(--bg-lighter);
 }
 
-.control-modal-footer {
+.modal-footer {
     display: flex;
     align-items: center;
     gap: 8px;
     margin-top: 4px;
 }
 
-.control-modal-spacer {
+.modal-spacer {
     flex: 1;
 }
 
-.control-modal-btn {
+.modal-btn {
     appearance: none;
     border: 1px solid var(--bg-lighter);
     background-color: var(--bg-dark);
@@ -1747,23 +1765,23 @@ svg-icon svg {
         border-color 0.15s ease;
 }
 
-.control-modal-btn:hover {
+.modal-btn:hover {
     filter: brightness(1.2);
 }
 
-.control-modal-btn.primary {
+.modal-btn.primary {
     background-color: var(--primary);
     border-color: var(--primary);
     color: #111;
     font-weight: bold;
 }
 
-.control-modal-btn.danger {
+.modal-btn.danger {
     border-color: #c93b3b;
     color: #ff7b7b;
 }
 
-.control-modal-btn.danger:hover {
+.modal-btn.danger:hover {
     background-color: #c93b3b;
     color: #fff;
 }
@@ -1948,4 +1966,54 @@ tag-screen h1 {
     padding-inline: 6px;
     white-space: nowrap;
     text-overflow: ellipsis;
+}
+
+#tag-suggestions {
+    max-height: min(182px, 30vh);
+    overflow-y: auto;
+    border-radius: 9px;
+    background: var(--bg-dark);
+    padding: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--fg-sec2) transparent;
+}
+
+#tag-suggestions [role="option"] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 6px;
+    padding: 8px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+#tag-suggestions [role="option"]::before {
+    content: "#";
+    color: var(--primary);
+}
+
+#tag-suggestions span {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+#tag-suggestions small {
+    color: var(--fg-sec);
+}
+
+#tag-suggestions [role="option"]:hover,
+#tag-suggestions [aria-selected="true"] {
+    background: var(--bg-lighter);
+    color: var(--primary);
+}
+
+ul.context-menu li.danger {
+    color: #ff7b7b;
+}
+
+#delete-tag-message {
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+    color: var(--fg2);
 }

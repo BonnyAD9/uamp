@@ -52,6 +52,48 @@
 
     <player-bar class="bar floating" id="player-bar"></player-bar>
 
+    <dialog id="tag-dialog" class="modal-dialog" aria-labelledby="tag-title">
+        <form class="modal">
+            <div class="modal-header">
+                <h2 id="tag-title"></h2>
+                <button type="button" class="modal-close" aria-label="Close">×</button>
+            </div>
+            <div class="modal-field">
+                <label class="modal-label" for="tag-name">Tag name</label>
+                <p class="modal-hint tag-summary"></p>
+                <input id="tag-name" class="form-input" role="combobox"
+                    aria-autocomplete="list" aria-controls="tag-suggestions"
+                    aria-expanded="false"
+                    placeholder="Choose or create a tag" autocomplete="off" required />
+                <div id="tag-suggestions" role="listbox" aria-label="Existing tags" hidden></div>
+                <select id="tag-choice" class="form-input" required></select>
+                <p class="modal-status error" role="alert"></p>
+            </div>
+            <div class="modal-footer">
+                <div class="modal-spacer"></div>
+                <button type="button" class="modal-btn">Cancel</button>
+                <button type="submit" class="modal-btn primary"></button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="delete-tag-dialog" class="modal-dialog"
+        aria-labelledby="delete-tag-title" aria-describedby="delete-tag-message">
+        <form class="modal">
+            <div class="modal-header">
+                <h2 id="delete-tag-title">Delete tag?</h2>
+                <button type="button" class="modal-close" aria-label="Close">×</button>
+            </div>
+            <p id="delete-tag-message"></p>
+            <p class="modal-status error" role="alert" hidden></p>
+            <div class="modal-footer">
+                <div class="modal-spacer"></div>
+                <button type="button" class="modal-btn" autofocus>Cancel</button>
+                <button type="submit" class="modal-btn danger">Delete tag</button>
+            </div>
+        </form>
+    </dialog>
+
     <template id="bar-template">
         <svg-icon class="back-arrow" src="point_up.svg" alt="back arrow">
         </svg-icon>
