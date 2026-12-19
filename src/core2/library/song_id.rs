@@ -1,3 +1,5 @@
+use serde::{Deserialize, Serialize};
+
 /// Unique ID of song in a [`Library`].
 #[derive(
     Debug,
@@ -8,6 +10,8 @@
     PartialOrd,
     Ord,
     Hash,
+    Serialize,
+    Deserialize,
 )]
 #[repr(transparent)]
 pub struct SongId(isize);

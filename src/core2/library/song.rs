@@ -1,6 +1,8 @@
-use std::{collections::BTreeSet, path::{Path, PathBuf}, sync::Arc, time::Duration};
+use std::{collections::BTreeSet, num::{NonZeroI32, NonZeroU32}, path::{Path, PathBuf}, sync::Arc, time::Duration};
 
-#[derive(Debug, Clone)]
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Song {
     /// Path to the song file.
     pub(super) path: PathBuf,
@@ -17,11 +19,11 @@ pub struct Song {
     /// Artist responsible for the album.
     pub album_artist: Option<String>,
     /// The track number in the album.
-    pub track: Option<u32>,
+    pub track: Option<NonZeroU32>,
     /// The disc number in the album.
-    pub disc: Option<u32>,
+    pub disc: Option<NonZeroU32>,
     /// The year of release.
-    pub year: Option<i32>,
+    pub year: Option<NonZeroI32>,
     /// The duration/length of the track.
     pub length: Option<Duration>,
     /// The genre of the song.

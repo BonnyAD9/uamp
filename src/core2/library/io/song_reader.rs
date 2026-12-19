@@ -1,4 +1,4 @@
-use std::{mem, time::Duration};
+use std::{mem, num::NonZero, time::Duration};
 
 use log::{error, info, warn};
 use ratag::{DataType, TagStore, read_tag_from_file, trap};
@@ -84,18 +84,18 @@ impl<'a> TagStore for SongReader<'a> {
 
     fn set_track(&mut self, track: u32) {
         if track != 0 {
-            self.song.track = Some(track);
+            self.song.track = NonZero::new(track);
         }
     }
 
     fn set_disc(&mut self, disc: u32) {
         if disc != 0 {
-            self.song.disc = Some(disc);
+            self.song.disc = NonZero::new(disc);
         }
     }
 
     fn set_year(&mut self, year: i32) {
-        self.song.year = Some(year);
+        self.song.year = NonZero::new(year);
     }
 
     fn set_length(&mut self, length: Duration) {

@@ -51,6 +51,8 @@ unidecode = "0.3.0"
 url = "2.5.9"
 uamp_proc = { version = "0.1.8", path = "uamp_proc" }
 smol = "2.0.2"
+pot = "3.0.1"
+yaml_serde = "0.10.7"
 
 [target.'cfg(unix)'.dependencies]
 mpris-server = "0.11.0"

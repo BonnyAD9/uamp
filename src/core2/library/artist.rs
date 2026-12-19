@@ -1,6 +1,8 @@
+use serde::{Deserialize, Serialize};
+
 use crate::core2::library::SongId;
 
-#[derive(Debug)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct Artist {
     pub name: String,
     pub albums: Vec<String>,

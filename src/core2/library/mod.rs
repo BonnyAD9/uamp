@@ -8,20 +8,24 @@ pub mod utils;
 
 use std::{collections::HashMap, ops::{Index, IndexMut}, path::{PathBuf}, sync::{RwLock, atomic::AtomicBool}};
 
+use serde::{Deserialize, Serialize};
+
 use crate::core2::library::utils::AddTmpSongsIterator;
 
 pub use self::{song::*, song_id::*, album::*, tag::*, artist::*};
 
 static LIBRARY: RwLock<Option<Library>> = RwLock::new(None);
 
-#[derive(Debug)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct Library {
     songs: Vec<Song>,
     tmp_songs: Vec<Song>,
     albums: HashMap<String, Album>,
     artists: HashMap<String, Artist>,
     tags: HashMap<String, Tag>,
+    #[serde(skip, default)]
     changed: AtomicBool,
+    #[serde(skip, default = "Song::deleted")]
     ghost: Song,
 }
 
