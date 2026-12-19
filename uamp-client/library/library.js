@@ -10,6 +10,7 @@ import Tag from "./tag.js";
  * @property {object[]} tmp_songs
  * @property {object[]} artists
  * @property {object[]} albums
+ * @property {Object<string, object>} tags
  */
 
 export default class Library {
@@ -34,10 +35,12 @@ export default class Library {
         /** @type {Song[]} */
         this.tmpSongs = tmp_songs.map((s, i) => Song.from(-i - 1, s));
         /** @type {Object<string, Tag>} */
-        this.tags = Object.entries(tags).reduce((acc, [id, t]) => {
-            acc[id] = Tag.from(t, this.allSongs);
-            return acc;
-        }, {});
+        this.tags = Object.fromEntries(
+            Object.entries(tags).map(([id, tag]) => [
+                id,
+                Tag.from(tag, this.allSongs),
+            ]),
+        );
 
         /** @type {Sorter} */
         this.songs = new Sorter("id");
@@ -113,19 +116,15 @@ export default class Library {
     }
 
     /**
-     * Applies the library search query and saves the result to songs.
-     * Resets the search when the query is empty.
-     * @param {string} query - search query
+     * Matches the search text and every selected tag.
+     * @param {string} query
+     * @param {Tag[]} tags
      */
-    searchLibrary(query) {
+    searchLibrary(query, tags = []) {
         const q = query.trim().toLowerCase();
-        if (!q) {
-            this.songs.set(this.allSongs.filter((s) => !s.deleted));
-            return;
-        }
-
         const queried = this.allSongs.filter((s) => {
-            if (s.deleted) return false;
+            if (s.deleted || !tags.every((tag) => tag.hasSong(s))) return false;
+            if (!q) return true;
 
             return (
                 s.title?.toLowerCase()?.includes(q) ||
