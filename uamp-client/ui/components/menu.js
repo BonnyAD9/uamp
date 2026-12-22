@@ -8,6 +8,12 @@ export default class Menu extends HTMLElement {
     connectedCallback() {
         const nodes = Array.from(this.childNodes);
         this.innerHTML = `
+            <button type="button" class="menu-close" aria-label="Close navigation">
+                <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M4 4l12 12M16 4L4 16" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
             <div class="logo">
                 <img src="assets/svg/icon.svg" alt="uamp logo">
                 <h1>Uamp</h1>
@@ -52,6 +58,23 @@ export default class Menu extends HTMLElement {
     }
 
     #setupListeners() {
+        const toggle = document.querySelector(".menu-toggle");
+        const closeButton = this.querySelector(".menu-close");
+        const close = () => {
+            toggle.setAttribute("aria-expanded", "false");
+            if (document.activeElement === closeButton) toggle.focus();
+        };
+
+        toggle.addEventListener("click", () => {
+            toggle.setAttribute("aria-expanded", "true");
+            closeButton.focus({ preventScroll: true });
+        });
+        closeButton.addEventListener("click", close);
+        document.addEventListener("click", (event) => {
+            if (!this.contains(event.target) && !toggle.contains(event.target))
+                close();
+        });
+
         this.addEventListener("click", (e) => {
             const item = e.target.closest("[data-screen]");
             if (!item) return;
@@ -61,6 +84,7 @@ export default class Menu extends HTMLElement {
             );
             item.classList.add("active");
 
+            close();
             app.navigateTo(item.dataset.screen);
         });
     }

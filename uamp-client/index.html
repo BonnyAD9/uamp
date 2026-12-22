@@ -11,7 +11,14 @@
 
 <body>
     <div class="wrapper">
-        <nav-menu>
+        <button type="button" class="menu-toggle" aria-label="Toggle navigation"
+            aria-controls="navigation" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M2 4h16M2 10h16M2 16h16" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round"/>
+            </svg>
+        </button>
+        <nav-menu id="navigation">
             <p class="active nosel grad-hover" data-screen="library">
                 Library
             </p>
@@ -266,15 +273,15 @@
                         <span data-sort="title">Title</span> /
                         <span data-sort="artists">Artist</span>
                     </th>
-                    <th>
+                    <th class="col-ay">
                         <span data-sort="album">Album</span> /
                         <span data-sort="year">Year</span>
                     </th>
-                    <th>
-                        <span data-sort="length">Length</span> /
-                        <span data-sort="genres">Genre</span>
+                    <th class="col-lg">
+                        <span data-sort="length">Length</span>
+                        <span data-sort="genres">/ Genre</span>
                     </th>
-                    <th>
+                    <th class="col-td">
                         <span data-sort="track">T</span> /
                         <span data-sort="disc">D</span>
                     </th>
@@ -307,21 +314,21 @@
                     loading="lazy"
                 />
             </td>
-            <td>
+            <td class="col-ta">
                 <p class="title ellipsis"></p>
-                <span class="author ellipsis"><span>
+                <span class="author ellipsis"></span>
             </td>
-            <td>
+            <td class="col-ay">
                 <p class="album ellipsis"></p>
                 <span class="year ellipsis"></span>
             </td>
-            <td>
+            <td class="col-lg">
                 <p class="length ellipsis"></p>
-                <span class="genre ellipsis"><span>
+                <span class="genre ellipsis"></span>
             </td>
-            <td>
+            <td class="col-td">
                 <p class="track ellipsis"></p>
-                <span class="disc ellipsis"><span>
+                <span class="disc ellipsis"></span>
             </td>
         </tr>
     </template>

@@ -38,6 +38,11 @@ body {
     height: 100vh;
 }
 
+.menu-toggle,
+.menu-close {
+    display: none;
+}
+
 nav-menu {
     width: 200px;
     height: 100%;
@@ -230,6 +235,45 @@ table col.col-td {
     width: 5%;
 }
 
+:is(library-screen, playlist-screen, tag-screen, album-screen, artist-screen) {
+    container-type: inline-size;
+}
+
+@container (max-width: 800px) {
+    table .col-td {
+        display: none;
+    }
+
+    table col.col-ta {
+        width: auto;
+    }
+
+    table.songs td:is(.col-ta, .col-ay) {
+        padding-right: 8px;
+    }
+
+    table col.col-lg {
+        width: 130px;
+    }
+}
+
+@container (max-width: 560px) {
+    table .col-ay {
+        display: none;
+    }
+}
+
+@container (max-width: 440px) {
+    table col.col-lg {
+        width: 64px;
+    }
+
+    .screen table thead th.col-lg [data-sort="genres"],
+    table.songs td.col-lg > .genre {
+        display: none;
+    }
+}
+
 table.songs thead {
     position: sticky;
     top: 0;
@@ -240,7 +284,7 @@ table.songs thead {
     width: 100%;
 }
 
-.screen:not(#playlist, #tag-detail) table thead th span {
+.screen:not(:where(#playlist, #tag-detail)) table thead th span {
     cursor: pointer;
     position: relative;
     display: inline-block;
@@ -1831,9 +1875,132 @@ svg-icon svg {
 }
 
 @media screen and (max-width: 875px) {
+    player-bar.bar.active {
+        height: 100dvh;
+        grid-template-columns: minmax(0, 1fr);
+        --playlist-min: clamp(160px, 28dvh, 224px);
+        grid-template-rows: minmax(0, max-content) minmax(
+                var(--playlist-min),
+                1fr
+            );
+        gap: 8px;
+    }
+
+    player-bar.bar.active .playlist {
+        max-height: 100%;
+        min-height: 0;
+    }
+
+    player-bar.bar.active .info {
+        padding-top: 25px;
+    }
+
+    player-bar.bar.active .info .info-pic {
+        max-width: 480px;
+        padding-inline: 0;
+        box-sizing: content-box;
+    }
+
+    player-bar.bar.active .info .info-pic img {
+        min-width: 24px;
+        min-height: 24px;
+    }
+
+    player-bar.bar.active .info > .title,
+    player-bar.bar.active .info > .title > * {
+        max-width: 100%;
+    }
+
+    player-bar.bar.active .controls {
+        padding: 15px 0;
+        gap: 25px;
+    }
+
+    player-bar.bar:not(.active) .volume {
+        display: none;
+    }
+
+    player-bar.bar:not(.active) > .bar-wrapper {
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 10px;
+        padding-right: 12px;
+    }
+
+    player-bar.bar.active > .bar-wrapper {
+        height: auto;
+    }
+
     .list .card {
         flex: 1 1 calc(50% - 5px);
         max-width: calc(50% - 5px);
+    }
+
+    .menu-toggle,
+    .menu-close {
+        display: grid;
+        place-items: center;
+        inset: 0 auto auto 0;
+        -webkit-tap-highlight-color: transparent;
+        width: 36px;
+        height: 40px;
+        color: var(--fg);
+        background: transparent;
+        border: 0;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+
+    .menu-toggle {
+        position: fixed;
+        z-index: 11;
+    }
+
+    .menu-close {
+        position: absolute;
+    }
+
+    :is(.menu-toggle, .menu-close):is(:hover, :active) {
+        color: var(--primary);
+    }
+
+    .menu-toggle[aria-expanded="false"] + nav-menu {
+        transform: translateX(-100%);
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    nav-menu {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 12;
+        overflow-y: auto;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        nav-menu {
+            transition:
+                transform 200ms ease-out,
+                visibility 200ms;
+        }
+    }
+
+    nav-menu nav {
+        flex-shrink: 0;
+        height: auto;
+        flex-grow: 1;
+    }
+
+    .screen .header .header-row,
+    artist-screen .info {
+        padding-left: 34px;
+    }
+
+    .header-row search-bar {
+        min-width: 0;
+    }
+
+    .header-row input[type="search"] {
+        max-width: 100%;
     }
 }
 

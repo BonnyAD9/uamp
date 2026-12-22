@@ -220,7 +220,12 @@ export default class PlayerBar extends HTMLElement {
         this.playlist.addEventListener("scroll", () => {
             this.updatePlaylistMask();
         });
-        window.addEventListener("resize", () => this.updatePlaylistMask());
+
+        new ResizeObserver(() => {
+            if (!this.playlist.clientHeight) return;
+            if (this.playlist.querySelector(".spacer-top")) this.table.update();
+            this.updatePlaylistMask();
+        }).observe(this.playlist);
     }
 
     /** Helper function running action only when bar is expanded. */
