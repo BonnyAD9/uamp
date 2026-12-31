@@ -161,7 +161,8 @@ export default class VirtualTable {
             ? current
             : songs.findIndex((s) => s.id == current);
 
-        const top = Math.ceil(currentPos - visible * 0.5) + 2;
+        const offset = this.center && visible < 8 ? 0 : 2;
+        const top = Math.ceil(currentPos - visible * 0.5) + offset;
         const start = Math.max(0, Math.min(top, songCnt - visible));
         return this.#getEndPos(start, visible, songCnt, topSpacer, botSpacer);
     }

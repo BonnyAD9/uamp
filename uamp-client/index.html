@@ -11,12 +11,20 @@
 
 <body>
     <div class="wrapper">
-        <nav-menu>
+        <button type="button" class="menu-toggle" aria-label="Toggle navigation"
+            aria-controls="navigation" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M2 4h16M2 10h16M2 16h16" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round"/>
+            </svg>
+        </button>
+        <nav-menu id="navigation">
             <p class="active nosel grad-hover" data-screen="library">
                 Library
             </p>
             <p class="nosel grad-hover" data-screen="albums">Albums</p>
             <p class="nosel grad-hover" data-screen="artists">Artists</p>
+            <p class="nosel grad-hover" data-screen="tags">Tags</p>
             <p class="nosel grad-hover" data-screen="playlist">Playlist</p>
             <div class="spacer"></div>
             <p class="nosel grad-hover" data-screen="settings">Settings</p>
@@ -27,6 +35,8 @@
         <album-screen id="album-detail"></album-screen>
         <artists-screen id="artists"></artists-screen>
         <artist-screen id="artist-detail"></artist-screen>
+        <tags-screen id="tags"></tags-screen>
+        <tag-screen id="tag-detail"></tag-screen>
         <playlist-screen id="playlist"></playlist-screen>
 
         <section id="settings" class="screen">
@@ -48,6 +58,48 @@
     </div>
 
     <player-bar class="bar floating" id="player-bar"></player-bar>
+
+    <dialog id="tag-dialog" class="modal-dialog" aria-labelledby="tag-title">
+        <form class="modal">
+            <div class="modal-header">
+                <h2 id="tag-title"></h2>
+                <button type="button" class="modal-close" aria-label="Close">×</button>
+            </div>
+            <div class="modal-field">
+                <label class="modal-label" for="tag-name">Tag name</label>
+                <p class="modal-hint tag-summary"></p>
+                <input id="tag-name" class="form-input" role="combobox"
+                    aria-autocomplete="list" aria-controls="tag-suggestions"
+                    aria-expanded="false"
+                    placeholder="Choose or create a tag" autocomplete="off" required />
+                <div id="tag-suggestions" role="listbox" aria-label="Existing tags" hidden></div>
+                <select id="tag-choice" class="form-input" required></select>
+                <p class="modal-status error" role="alert"></p>
+            </div>
+            <div class="modal-footer">
+                <div class="modal-spacer"></div>
+                <button type="button" class="modal-btn">Cancel</button>
+                <button type="submit" class="modal-btn primary"></button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="delete-tag-dialog" class="modal-dialog"
+        aria-labelledby="delete-tag-title" aria-describedby="delete-tag-message">
+        <form class="modal">
+            <div class="modal-header">
+                <h2 id="delete-tag-title">Delete tag?</h2>
+                <button type="button" class="modal-close" aria-label="Close">×</button>
+            </div>
+            <p id="delete-tag-message"></p>
+            <p class="modal-status error" role="alert" hidden></p>
+            <div class="modal-footer">
+                <div class="modal-spacer"></div>
+                <button type="button" class="modal-btn" autofocus>Cancel</button>
+                <button type="submit" class="modal-btn danger">Delete tag</button>
+            </div>
+        </form>
+    </dialog>
 
     <template id="bar-template">
         <svg-icon class="back-arrow" src="point_up.svg" alt="back arrow">
@@ -106,9 +158,34 @@
     </template>
 
     <template id="library-screen-template">
-        <screen-header title="Library" oninput="app.searchLibrary(event)">
+        <screen-header title="Library" oninput="app.libraryScreen.filter()">
         </screen-header>
+        <div class="library-tags" aria-label="Filter by tag" role="group">
+            <div class="tag-options" role="group" aria-label="Filter by tag"></div>
+        </div>
+        <p class="library-empty" role="status" hidden>No songs match your filters.</p>
         <div class="screen-wrapper"></div>
+    </template>
+
+    <template id="tags-screen-template">
+        <screen-header title="Tags" oninput="app.tagsScreen.search()">
+        </screen-header>
+        <div class="screen-wrapper">
+            <div class="tag-list"></div>
+            <p class="library-empty" role="status"></p>
+        </div>
+    </template>
+
+    <template id="tag-screen-template">
+        <div class="header">
+            <div class="header-row">
+                <h1 class="filler"></h1>
+                <!-- TODO: add action buttons? Needs to pass the tag ig. -->
+            </div>
+        </div>
+        <div class="screen-wrapper">
+            <p class="library-empty" role="status"></p>
+        </div>
     </template>
 
     <template id="albums-screen-template">
@@ -196,15 +273,15 @@
                         <span data-sort="title">Title</span> /
                         <span data-sort="artists">Artist</span>
                     </th>
-                    <th>
+                    <th class="col-ay">
                         <span data-sort="album">Album</span> /
                         <span data-sort="year">Year</span>
                     </th>
-                    <th>
-                        <span data-sort="length">Length</span> /
-                        <span data-sort="genres">Genre</span>
+                    <th class="col-lg">
+                        <span data-sort="length">Length</span>
+                        <span data-sort="genres">/ Genre</span>
                     </th>
-                    <th>
+                    <th class="col-td">
                         <span data-sort="track">T</span> /
                         <span data-sort="disc">D</span>
                     </th>
@@ -237,21 +314,21 @@
                     loading="lazy"
                 />
             </td>
-            <td>
+            <td class="col-ta">
                 <p class="title ellipsis"></p>
-                <span class="author ellipsis"><span>
+                <span class="author ellipsis"></span>
             </td>
-            <td>
+            <td class="col-ay">
                 <p class="album ellipsis"></p>
                 <span class="year ellipsis"></span>
             </td>
-            <td>
+            <td class="col-lg">
                 <p class="length ellipsis"></p>
-                <span class="genre ellipsis"><span>
+                <span class="genre ellipsis"></span>
             </td>
-            <td>
+            <td class="col-td">
                 <p class="track ellipsis"></p>
-                <span class="disc ellipsis"><span>
+                <span class="disc ellipsis"></span>
             </td>
         </tr>
     </template>

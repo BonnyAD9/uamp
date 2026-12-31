@@ -1,6 +1,7 @@
 import App from "./app.js";
 import "./ui/components.js";
 import "./ui/context-menu.js";
+import { syncStatefulIcons } from "./ui/controls/stateful-icons.js";
 import { spawnScreens } from "./ui/pages.js";
 
 spawnScreens();
@@ -104,6 +105,8 @@ const SSE_HANDLERS = {
     "client-changed": () => window.location.reload(),
     "config-changed": async (data) => app.config.init(data),
     "remove-playlist": (id) => app.removePlaylist(id),
+    "add-tag": (data) => app.addTag(data),
+    "remove-tag": (data) => app.removeTag(data),
 };
 
 /** @type {EventSource|null} */
@@ -117,6 +120,7 @@ function connectSSE() {
         eventSource.addEventListener(event, async (e) => {
             const data = e.data ? JSON.parse(e.data) : null;
             await handler(data);
+            syncStatefulIcons();
         });
     });
 

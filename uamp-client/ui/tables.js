@@ -10,6 +10,8 @@ export const highlightPlaylist = (id) => {
 /** Highlights currently playing song in the album songs */
 export const highlightAlbumSong = (id) =>
     highlightPlaying(id, document.querySelector("#album-detail .songs tbody"));
+export const highlightTagSong = (id) =>
+    highlightPlaying(id, document.querySelector("#tag-detail .songs tbody"));
 /** Highlights currently playing song in the artist songs */
 export const highlightArtistSong = (id) =>
     highlightPlaying(id, document.querySelector("#artist-detail .songs tbody"));

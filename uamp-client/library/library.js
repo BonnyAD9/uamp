@@ -2,6 +2,7 @@ import Album from "./album.js";
 import Artist from "./artist.js";
 import Song from "./song.js";
 import Sorter from "./sorter.js";
+import Tag from "./tag.js";
 
 /**
  * @typedef {Object} LibraryData
@@ -9,6 +10,7 @@ import Sorter from "./sorter.js";
  * @property {object[]} tmp_songs
  * @property {object[]} artists
  * @property {object[]} albums
+ * @property {Object<string, object>} tags
  */
 
 export default class Library {
@@ -16,7 +18,7 @@ export default class Library {
      * Creates new library from the given library data
      * @param {LibraryData} library
      */
-    constructor({ songs, tmp_songs, artists, albums }) {
+    constructor({ songs, tmp_songs, artists, albums, tags }) {
         /** @type {Song[]} */
         this.allSongs = songs.map((s, i) => Song.from(i, s));
         /** @type {Object<string, Album>} */
@@ -32,6 +34,13 @@ export default class Library {
 
         /** @type {Song[]} */
         this.tmpSongs = tmp_songs.map((s, i) => Song.from(-i - 1, s));
+        /** @type {Object<string, Tag>} */
+        this.tags = Object.fromEntries(
+            Object.entries(tags).map(([id, tag]) => [
+                id,
+                Tag.from(tag, this.allSongs),
+            ]),
+        );
 
         /** @type {Sorter} */
         this.songs = new Sorter("id");
@@ -53,6 +62,7 @@ export default class Library {
             tmp_songs: [],
             artists: [],
             albums: [],
+            tags: {},
         });
     }
 
@@ -64,6 +74,39 @@ export default class Library {
     getSong(id) {
         if (id < 0) return this.tmpSongs[-id - 1];
         return this.allSongs[id];
+    }
+
+    deleteTag(name) {
+        const tags = { ...this.tags };
+        delete tags[name];
+        this.tags = tags;
+    }
+
+    /** Apply a server tag event, keeping re-added songs at the end. */
+    updateTag({ name, songs, hidden }, remove = false) {
+        const tag = Object.hasOwn(this.tags, name) ? this.tags[name] : null;
+        if (remove && !tag) return;
+
+        const ids = new Set(songs);
+        const members = tag?.songs.filter((song) => !ids.has(song.id)) ?? [];
+        if (!remove) {
+            for (const id of ids) {
+                const song = this.getSong(id);
+                if (song && !song.deleted) members.push(song);
+            }
+        }
+
+        if (members.length == 0) {
+            const next = { ...this.tags };
+            delete next[name];
+            this.tags = next;
+            return;
+        }
+
+        this.tags = {
+            ...this.tags,
+            [name]: new Tag(name, members, hidden ?? tag?.hidden ?? false),
+        };
     }
 
     /**
@@ -106,19 +149,15 @@ export default class Library {
     }
 
     /**
-     * Applies the library search query and saves the result to songs.
-     * Resets the search when the query is empty.
-     * @param {string} query - search query
+     * Matches the search text and every selected tag.
+     * @param {string} query
+     * @param {Tag[]} tags
      */
-    searchLibrary(query) {
+    searchLibrary(query, tags = []) {
         const q = query.trim().toLowerCase();
-        if (!q) {
-            this.songs.set(this.allSongs.filter((s) => !s.deleted));
-            return;
-        }
-
         const queried = this.allSongs.filter((s) => {
-            if (s.deleted) return false;
+            if (s.deleted || !tags.every((tag) => tag.hasSong(s))) return false;
+            if (!q) return true;
 
             return (
                 s.title?.toLowerCase()?.includes(q) ||
@@ -178,7 +217,7 @@ export default class Library {
         this.albums.toggleSort(key);
         return this.albums;
     }
-    
+
     /**
      * Sorts artists by the given key.
      * @param {string} key - key to sort by

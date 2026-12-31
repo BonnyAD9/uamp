@@ -31,6 +31,23 @@ export default class Api {
     }
 
     /**
+     * Validates ctrl action strings against the API.
+     * @param {string[]} actions - ctrl action strings to validate
+     * @returns {Promise<(string|null)[]>} null when valid, else error string
+     */
+    static async checkCtrl(actions) {
+        const res = await fetch("/api/check_ctrl", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(actions),
+        });
+        if (!res.ok) {
+            throw new Error(`HTTP error (status: ${res.status}).`);
+        }
+        return res.json();
+    }
+
+    /**
      * Sends push playlist API ctrl post request.
      * @param {Song[]} songs - songs to be pushed to the playlist
      * @param {number} pos - playing song in the playlist
@@ -79,6 +96,30 @@ export default class Api {
             insertIntoPlaylist(songs, pos, playlist),
         ];
         return Api.postCtrl(data);
+    }
+
+    /**
+     * Adds the given songs to the tag.
+     * @param {string} name - tag name
+     * @param {Song[]} songs - songs to add to tag
+     * @returns {Promise} fetch promise
+     */
+    static async addTag(name, songs) {
+        return Api.postCtrl({
+            AddTag: { name, hidden: null, songs: songs.map((s) => s.id) },
+        });
+    }
+
+    /**
+     * Removes the given songs from the tag.
+     * @param {string} name - tag name
+     * @param {Song[]} songs - songs to remove from tag
+     * @returns {Promise} fetch promise
+     */
+    static async removeTag(name, songs) {
+        return Api.postCtrl({
+            RemoveTag: { name, songs: songs.map((s) => s.id) },
+        });
     }
 }
 

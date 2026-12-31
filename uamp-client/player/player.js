@@ -3,6 +3,7 @@ import {
     highlightArtistSong,
     highlightLibrary,
     highlightPlaylist,
+    highlightTagSong,
 } from "../ui/tables.js";
 import Playlist from "./playlist.js";
 
@@ -164,5 +165,6 @@ export default class Player {
         highlightPlaylist(this.playlist.current);
         highlightAlbumSong(id);
         highlightArtistSong(id);
+        highlightTagSong(id);
     }
 }

@@ -1,4 +1,5 @@
 import Api from "../../api.js";
+import { EditableControls } from "../controls/editable-controls.js";
 import { getSongsHeader } from "../pages.js";
 import { getHeaderlessTable } from "../tables.js";
 import VirtualTable from "../virtual-table.js";
@@ -41,9 +42,11 @@ export default class PlaylistScreen extends Screen {
         };
 
         this.#spawnElements();
-        this.renderControls(DEFAULT_CONTROLS);
-
-        this.#setupListeners();
+        this.controls = new EditableControls({
+            container: this.dom.controls,
+            storageKey: "playlist",
+            defaults: DEFAULT_CONTROLS,
+        });
     }
 
     /**
@@ -160,22 +163,7 @@ export default class PlaylistScreen extends Screen {
      * @param {ActionButton[]} controls - controls configuration
      */
     renderControls(controls) {
-        this.dom.controls.innerHTML = "";
-        controls.forEach((ctrl) => {
-            const btn = document.createElement("svg-icon");
-            btn.setAttribute("src", ctrl.icon);
-            btn.setAttribute("title", ctrl.title);
-            btn.dataset.action = ctrl.action;
-
-            this.dom.controls.appendChild(btn);
-        });
-    }
-
-    #setupListeners() {
-        this.dom.controls.addEventListener("click", (e) => {
-            const btn = e.target.closest("svg-icon");
-            if (btn?.dataset?.action) Api.ctrl(btn.dataset.action);
-        });
+        this.controls.setControls(controls, false);
     }
 
     #spawnElements() {

@@ -25,6 +25,7 @@ export default class App {
         this.playerBar = document.querySelector("player-bar");
 
         this.libraryScreen = document.querySelector("library-screen");
+        this.tagsScreen = document.querySelector("tags-screen");
         this.albumsScreen = document.querySelector("albums-screen");
         this.artistsScreen = document.querySelector("artists-screen");
         this.playlistScreen = document.querySelector("playlist-screen");
@@ -40,13 +41,18 @@ export default class App {
         this.library = new Library(data.library);
         /** @type {Player} */
         this.player = new Player(data.player, this.library);
+        this.libraryScreen.setLibrary(this.library);
         /** @type {Timestamp} */
         this.position = data.position && Timestamp.from(data.position);
         this.playerBar.updateTimestamp(this.position);
 
         this.playlistTab = 0;
 
-        this.navigateTo(this.activeScreen.replace("#", ""));
+        this.navigateTo(
+            this.activeScreen.slice(1),
+            this.activeScreenArgs,
+            false,
+        );
         this.playerBar.table.render();
     }
 
@@ -199,6 +205,36 @@ export default class App {
         }
     }
 
+    /**
+     * Adds the given Tag to the given songs.
+     * @param {*} data - SSE event data
+     */
+    addTag(data) {
+        this.library.updateTag(data);
+        this.#refreshTags(data.name);
+    }
+
+    /**
+     * Removes the given Tag from the given songs.
+     * @param {*} data - SSE event data.
+     */
+    removeTag(data) {
+        this.library.updateTag(data, true);
+        this.#refreshTags(data.name);
+    }
+
+    #refreshTags(name) {
+        this.libraryScreen.setLibrary(this.library);
+        if (this.activeScreen === "#library") this.libraryScreen.render();
+        if (this.activeScreen === "#tags") this.tagsScreen.onNavigate();
+        if (
+            this.activeScreen === "#tag-detail" &&
+            this.activeScreenArgs.id === name
+        ) {
+            document.querySelector("tag-screen").render(name);
+        }
+    }
+
     /** Displays songs with virtual scrolling. */
     displaySongs = () => this.libraryScreen.render();
     displayPlaylist = () => this.playlistScreen.render();
@@ -210,10 +246,6 @@ export default class App {
     displayAlbums = () => this.albumsScreen.display(this.library.albums);
     displayArtists = () => this.artistsScreen.display(this.library.artists);
 
-    searchLibrary = (e) => {
-        this.library.searchLibrary(e.detail);
-        this.libraryScreen.render();
-    };
     searchAlbums = (e) => {
         this.library.searchAlbums(e.detail);
         this.displayAlbums();

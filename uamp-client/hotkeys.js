@@ -36,6 +36,7 @@ export default class HotkeyManager {
     }
 
     #handleKeydown(e) {
+        if (e.target.closest("dialog")) return;
         if (e.key === "Escape") {
             e.preventDefault();
             this.#escHandle(e);

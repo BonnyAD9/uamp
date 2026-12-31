@@ -9,6 +9,8 @@ import AlbumsScreen from "./screens/albums.js";
 import ArtistScreen from "./screens/artist.js";
 import ArtistsScreen from "./screens/artists.js";
 import LibraryScreen from "./screens/library.js";
+import TagsScreen from "./screens/tags.js";
+import TagScreen from "./screens/tag.js";
 import PlaylistScreen from "./screens/playlist.js";
 
 /** HTML components */
@@ -24,4 +26,6 @@ customElements.define("albums-screen", AlbumsScreen);
 customElements.define("album-screen", AlbumScreen);
 customElements.define("artists-screen", ArtistsScreen);
 customElements.define("artist-screen", ArtistScreen);
+customElements.define("tags-screen", TagsScreen);
+customElements.define("tag-screen", TagScreen);
 customElements.define("playlist-screen", PlaylistScreen);
