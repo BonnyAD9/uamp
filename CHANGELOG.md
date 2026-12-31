@@ -5,6 +5,9 @@
 - Add option to disable remote access to the HTTP server altogether
   (`allow_remote_access`).
     - The remote access is now disabled by default.
+- Add editable controls to the player bar and playlist page in HTTP client.
+- Add support for tags (tag list & tag details screen, ...) in HTTP client.
+- Add mobile support to HTTP client.
 
 ### Fixes
 - Push will now retain the playback state.
