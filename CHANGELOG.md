@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## future
+## v0.7.11
 ### New features
 - Add option to disable remote access to the HTTP server altogether
   (`allow_remote_access`).
@@ -17,7 +17,7 @@
 - The extension `opus` is added to audio extensions in the config if it was not
   previously there.
 
-## 0.7.10
+## v0.7.10
 ### New features
 - Add option to export playlists with `export-playlist` (e.g.
   `uamp i export-playlist playlist.m3u`, for more info see `uamp h i`).
