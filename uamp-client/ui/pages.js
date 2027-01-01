@@ -122,10 +122,41 @@ function handleGradHover(target, e) {
     target.style.setProperty("--mouse-y", `${y}px`);
 }
 
+function liftAlbum(card, rect) {
+    const row = card.parentElement;
+    const screen = card.closest("artist-screen");
+    const bounds = screen.getBoundingClientRect();
+
+    card.style.setProperty("--card-left", `${rect.left - bounds.left}px`);
+    card.style.setProperty(
+        "--card-top",
+        `${rect.top - bounds.top + screen.scrollTop}px`,
+    );
+    card.style.setProperty("--card-width", `${rect.width}px`);
+    card.style.setProperty("--card-height", `${rect.height}px`);
+    card.classList.add("lifted");
+
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    const reset = () => {
+        card.classList.remove("lifted");
+        controller.abort();
+    };
+    card.addEventListener("mouseleave", reset, options);
+    row.addEventListener("scroll", reset, options);
+    window.addEventListener("resize", reset, options);
+}
+
 function handle3DHover(target, e) {
     const MAX_ROTATION = 20;
 
     const rect = target.getBoundingClientRect();
+
+    if (
+        target.matches("artist-screen .list .card:not(.lifted)") &&
+        matchMedia("(max-width: 875px) and (any-hover: hover)").matches
+    )
+        liftAlbum(target, rect);
 
     const x = e.clientX - rect.x - rect.width / 2;
     const y = e.clientY - rect.y - rect.height / 2;

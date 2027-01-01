@@ -58,21 +58,32 @@ export default class Menu extends HTMLElement {
     }
 
     #setupListeners() {
-        const toggle = document.querySelector(".menu-toggle");
+        let trigger;
         const closeButton = this.querySelector(".menu-close");
         const close = () => {
-            toggle.setAttribute("aria-expanded", "false");
-            if (document.activeElement === closeButton) toggle.focus();
+            if (!trigger) return;
+
+            this.classList.remove("open");
+            trigger.setAttribute("aria-expanded", "false");
+
+            if (document.activeElement === closeButton)
+                trigger.focus({ preventScroll: true });
+            trigger = null;
         };
 
-        toggle.addEventListener("click", () => {
-            toggle.setAttribute("aria-expanded", "true");
-            closeButton.focus({ preventScroll: true });
-        });
         closeButton.addEventListener("click", close);
         document.addEventListener("click", (event) => {
-            if (!this.contains(event.target) && !toggle.contains(event.target))
+            const toggle = event.target.closest(".menu-toggle");
+            if (toggle) {
                 close();
+                trigger = toggle;
+                trigger.setAttribute("aria-expanded", "true");
+
+                this.classList.add("open");
+                closeButton.focus({ preventScroll: true });
+            } else if (!this.contains(event.target)) {
+                close();
+            }
         });
 
         this.addEventListener("click", (e) => {

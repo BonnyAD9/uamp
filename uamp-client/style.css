@@ -39,7 +39,8 @@ body {
 }
 
 .menu-toggle,
-.menu-close {
+.menu-close,
+.detail-header {
     display: none;
 }
 
@@ -630,6 +631,16 @@ artist-screen h3 {
     margin-bottom: 5px;
     font-weight: normal;
     font-size: 20px;
+}
+
+@media (any-hover: none) {
+    artist-screen .list .card:hover .card-inner {
+        transform: none;
+    }
+
+    albums-screen .list .card:hover .card-inner {
+        transform: none;
+    }
 }
 
 player-bar.bar {
@@ -1930,9 +1941,84 @@ svg-icon svg {
         height: auto;
     }
 
-    .list .card {
-        flex: 1 1 calc(50% - 5px);
-        max-width: calc(50% - 5px);
+    albums-screen .list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    albums-screen .list .card {
+        max-width: none;
+    }
+
+    .detail-header {
+        display: contents;
+    }
+
+    .detail-header .header {
+        top: 0;
+        height: 40px;
+    }
+
+    :is(album-screen, artist-screen) table.songs thead {
+        top: 40px;
+    }
+
+    album-screen .album-detail-wrapper {
+        height: auto;
+        overflow: visible;
+    }
+
+    album-screen .info {
+        flex-direction: column;
+        height: auto;
+    }
+
+    album-screen .info img {
+        width: 100%;
+        max-height: none;
+    }
+
+    artist-screen.screen {
+        overflow-x: hidden;
+    }
+
+    artist-screen .list {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+    }
+
+    artist-screen .list::-webkit-scrollbar {
+        display: none;
+    }
+
+    artist-screen .list .card {
+        flex: 0 0 min(44%, 210px);
+        min-width: 0;
+        max-width: none;
+        scroll-snap-align: start;
+    }
+
+    artist-screen .list .card:hover:not(.lifted) .card-inner {
+        transform: none;
+    }
+
+    artist-screen .list .card.lifted {
+        perspective: none;
+        height: var(--card-height);
+    }
+
+    artist-screen .card.lifted .card-inner {
+        position: absolute;
+        left: var(--card-left);
+        top: var(--card-top);
+        width: var(--card-width);
+        height: var(--card-height);
+        z-index: 9;
+        transition-property: transform, box-shadow;
+        transform: perspective(1000px) scale3d(1.07, 1.07, 1.07)
+            rotateX(var(--rot-x)) rotateY(var(--rot-y));
     }
 
     .menu-toggle,
@@ -1951,8 +2037,9 @@ svg-icon svg {
     }
 
     .menu-toggle {
-        position: fixed;
-        z-index: 11;
+        flex: none;
+        height: 34px;
+        margin-left: -5px;
     }
 
     .menu-close {
@@ -1963,7 +2050,7 @@ svg-icon svg {
         color: var(--primary);
     }
 
-    .menu-toggle[aria-expanded="false"] + nav-menu {
+    nav-menu:not(.open) {
         transform: translateX(-100%);
         visibility: hidden;
         pointer-events: none;
@@ -1990,24 +2077,12 @@ svg-icon svg {
         flex-grow: 1;
     }
 
-    .screen .header .header-row,
-    artist-screen .info {
-        padding-left: 34px;
-    }
-
     .header-row search-bar {
         min-width: 0;
     }
 
     .header-row input[type="search"] {
         max-width: 100%;
-    }
-}
-
-@media screen and (max-width: 630px) {
-    .list .card {
-        flex: 1 1 calc(100% - 5px);
-        max-width: calc(100% - 5px);
     }
 }
 
@@ -2130,6 +2205,7 @@ svg-icon svg {
 }
 
 tag-screen h1 {
+    overflow: hidden;
     padding-inline: 6px;
     white-space: nowrap;
     text-overflow: ellipsis;

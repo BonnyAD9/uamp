@@ -11,13 +11,6 @@
 
 <body>
     <div class="wrapper">
-        <button type="button" class="menu-toggle" aria-label="Toggle navigation"
-            aria-controls="navigation" aria-expanded="false">
-            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-                <path d="M2 4h16M2 10h16M2 16h16" stroke="currentColor"
-                    stroke-width="2" stroke-linecap="round"/>
-            </svg>
-        </button>
         <nav-menu id="navigation">
             <p class="active nosel grad-hover" data-screen="library">
                 Library
@@ -177,12 +170,7 @@
     </template>
 
     <template id="tag-screen-template">
-        <div class="header">
-            <div class="header-row">
-                <h1 class="filler"></h1>
-                <!-- TODO: add action buttons? Needs to pass the tag ig. -->
-            </div>
-        </div>
+        <screen-header></screen-header>
         <div class="screen-wrapper">
             <p class="library-empty" role="status"></p>
         </div>
@@ -197,6 +185,7 @@
     </template>
 
     <template id="album-screen-template">
+        <screen-header class="detail-header" title="Album"></screen-header>
         <div class="screen-wrapper album-detail-wrapper">
             <div class="info">
                 <img src="assets/svg/img_placeholder.svg" alt="album cover" />
@@ -225,6 +214,7 @@
     </template>
 
     <template id="artist-screen-template">
+        <screen-header class="detail-header" title="Artist"></screen-header>
         <div class="screen-wrapper">
             <div class="info">
                 <div class="details">
@@ -438,6 +428,13 @@
     <template id="screen-header">
         <div class="header">
             <div class="header-row">
+                <button type="button" class="menu-toggle" aria-label="Toggle navigation"
+                    aria-controls="navigation" aria-expanded="false">
+                    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="M2 4h16M2 10h16M2 16h16" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
                 <h1></h1>
                 <div class="filler"></div>
             </div>
