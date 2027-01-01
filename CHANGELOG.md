@@ -8,9 +8,14 @@
 - Add editable controls to the player bar and playlist page in HTTP client.
 - Add support for tags (tag list & tag details screen, ...) in HTTP client.
 - Add mobile support to HTTP client.
+- Add support for opus.
 
 ### Fixes
 - Push will now retain the playback state.
+
+### Migrations
+- The extension `opus` is added to audio extensions in the config if it was not
+  previously there.
 
 ## 0.7.10
 ### New features

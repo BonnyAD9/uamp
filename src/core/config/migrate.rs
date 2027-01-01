@@ -24,6 +24,10 @@ impl UampApp {
             self.migrate_add_extensions(&["ogg"]);
         }
 
+        if version <= Version(0, 7, 10) {
+            self.migrate_add_extensions(&["opus"]);
+        }
+
         self.config.set_version(config::VERSION);
     }
 

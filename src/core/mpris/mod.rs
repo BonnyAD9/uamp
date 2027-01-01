@@ -125,6 +125,8 @@ impl RootInterface for Mpris {
             "audio/ogg".to_string(),
             "audio/vorbis".to_string(),
             "audio/vorbis-config".to_string(),
+            // Opus
+            "audio/opus".to_string(),
         ])
     }
 }

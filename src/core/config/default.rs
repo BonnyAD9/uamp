@@ -54,6 +54,7 @@ pub fn audio_extensions() -> Vec<String> {
         "mpga".to_owned(),
         "bit".to_owned(),
         "ogg".to_owned(),
+        "opus".to_owned(),
     ]
 }
 
